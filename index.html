@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ENYODE • Главный дашборд</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body { margin:0; font-family: system-ui; background:#0f0f12; color:#fff; padding:20px; }
+    .logo { font-size:60px; text-align:center; margin:20px 0; }
+    h1 { text-align:center; margin:10px 0 30px; font-size:28px; }
+    .card { background:#1a1a20; padding:15px; border-radius:16px; margin-bottom:20px; }
+    .btn { background:#00aaff; color:#fff; border:none; padding:12px; border-radius:12px; width:100%; margin:10px 0; font-size:16px; }
+    .pdf-btn { background:#ff00aa; }
+  </style>
+</head>
+<body>
+  <div class="logo">00</div>
+  <h1>ENYODE</h1>
+  <p style="text-align:center; opacity:0.7;">Операционная система твоего организма после 35</p>
+
+  <div class="card">
+    <h3>🔥 Ember • Сегодня</h3>
+    <p>Энергия: <strong>7/10</strong> • Стресс: <strong>3/10</strong> • Сон: <strong>8/10</strong></p>
+  </div>
+
+  <div class="card">
+    <h3>🌡️ Axis • Фаза цикла</h3>
+    <p><strong>Овуляция</strong> (день 14) — пик эстрогена. Лучшее время для важных решений.</p>
+  </div>
+
+  <div class="card">
+    <h3>🧠 Lucid • Окна ясности сегодня</h3>
+    <p>10:30–11:50 и 14:20–15:40</p>
+  </div>
+
+  <div class="card">
+    <h3>📊 Энергия за 7 дней</h3>
+    <canvas id="energyChart" height="120"></canvas>
+  </div>
+
+  <button class="btn" onclick="alert('✅ Данные сохранены')">Сохранить сегодня</button>
+  <button class="btn pdf-btn" onclick="downloadPDF()">📄 Скачать как PDF</button>
+
+  <script>
+    if (window.Telegram) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
+
+    new Chart(document.getElementById('energyChart'), {
+      type: 'line',
+      data: { labels: ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'], datasets: [{ label: 'Энергия', data: [6,5,8,7,4,9,8], borderColor: '#00aaff', tension: 0.4 }] },
+      options: { plugins: { legend: { display: false } }, scales: { y: { min: 1, max: 10 } } }
+    });
+
+    function downloadPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(20); doc.text("ENYODE • Отчёт", 105, 20, { align: "center" });
+      let y = 50;
+      doc.text("🔥 Ember: Энергия 7/10 • Стресс 3/10 • Сон 8/10", 20, y); y += 20;
+      doc.text("🌡️ Axis: Овуляция — пик эстрогена", 20, y); y += 20;
+      doc.text("🧠 Lucid: 10:30–11:50 и 14:20–15:40", 20, y); y += 20;
+      doc.text("📊 Энергия за 7 дней", 20, y); y += 15;
+      const imgData = document.getElementById('energyChart').toDataURL('image/png');
+      doc.addImage(imgData, 'PNG', 20, y, 170, 60);
+      doc.save("ENYODE_Отчет.pdf");
+      alert("✅ PDF сохранён!");
+    }
+  </script>
+</body>
+</html>
